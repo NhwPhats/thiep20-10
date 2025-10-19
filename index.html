@@ -2,70 +2,121 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <title>Thiệp 20/10</title>
+  <title>Thiệp 20/10 Lung Linh</title>
   <style>
     body {
       margin: 0;
       background: black;
       overflow: hidden;
-      font-family: Arial, sans-serif;
-    }
-    canvas {
-      display: block;
+      font-family: 'Arial', sans-serif;
     }
     .circle-text {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      color: white;
-      font-size: 20px;
+      color: #ffccff;
+      font-size: 24px;
       text-align: center;
       animation: spin 20s linear infinite;
+      text-shadow: 0 0 20px #ff66ff, 0 0 40px #ff3399;
     }
     @keyframes spin {
       from { transform: translate(-50%, -50%) rotate(0deg); }
       to { transform: translate(-50%, -50%) rotate(360deg); }
     }
+    canvas {
+      display: block;
+    }
+    /* Hoa rơi */
+    .flower {
+      position: fixed;
+      top: -50px;
+      font-size: 30px;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0.5;
+      }
+    }
   </style>
 </head>
 <body>
+  <!-- Chữ chúc -->
   <div class="circle-text">
     💖 Chúc En ngày 20/10 💖 <br>
-    Chúc em luôn xinh đẹp, vui vẻ và hạnh phúc! 
+    Chúc em luôn xinh đẹp, vui vẻ và hạnh phúc! 🌹
   </div>
+
+  <!-- Nhạc nền -->
+  <audio autoplay loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Three.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
   <script>
-    // Scene setup
+    // --- Trái tim 3D ---
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
     const renderer = new THREE.WebGLRenderer({antialias: true});
     renderer.setSize(window.innerWidth, window.innerHeight);
     document.body.appendChild(renderer.domElement);
 
-    // Particles for heart
     const heartShape = [];
-    for (let i = 0; i < 5000; i++) {
+    for (let i = 0; i < 8000; i++) {
       let t = Math.random() * Math.PI * 2;
-      let r = 1 - Math.sin(t);
       let x = 16 * Math.pow(Math.sin(t), 3);
       let y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
-      let z = (Math.random() - 0.5) * 2;
+      let z = (Math.random() - 0.5) * 4;
       heartShape.push(x/3, y/3, z);
     }
-
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(heartShape, 3));
-    const material = new THREE.PointsMaterial({ color: 0xff3366, size: 0.05 });
+    const material = new THREE.PointsMaterial({ color: 0xff66cc, size: 0.05 });
     const heart = new THREE.Points(geometry, material);
     scene.add(heart);
-
     camera.position.z = 20;
 
+    // --- Pháo bông ---
+    const fireworks = [];
+    function createFirework() {
+      const geo = new THREE.BufferGeometry();
+      const particles = [];
+      for (let i = 0; i < 200; i++) {
+        const theta = Math.random() * 2 * Math.PI;
+        const phi = Math.random() * Math.PI;
+        const r = Math.random() * 2;
+        particles.push(
+          r * Math.sin(phi) * Math.cos(theta),
+          r * Math.sin(phi) * Math.sin(theta),
+          r * Math.cos(phi)
+        );
+      }
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(particles, 3));
+      const mat = new THREE.PointsMaterial({ size: 0.07, color: Math.random() * 0xffffff });
+      const firework = new THREE.Points(geo, mat);
+      firework.life = 100;
+      scene.add(firework);
+      fireworks.push(firework);
+    }
+    setInterval(createFirework, 2000);
+
+    // Animate
     function animate() {
       requestAnimationFrame(animate);
       heart.rotation.y += 0.002;
       heart.rotation.x += 0.001;
+      fireworks.forEach(fw => {
+        fw.scale.multiplyScalar(1.05);
+        fw.life--;
+        if (fw.life <= 0) {
+          scene.remove(fw);
+        }
+      });
       renderer.render(scene, camera);
     }
     animate();
@@ -76,6 +127,18 @@
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
+
+    // --- Hoa rơi ---
+    function createFlower() {
+      const flower = document.createElement("div");
+      flower.innerHTML = "🌹";
+      flower.classList.add("flower");
+      flower.style.left = Math.random() * 100 + "vw";
+      flower.style.animationDuration = (3 + Math.random() * 5) + "s";
+      document.body.appendChild(flower);
+      setTimeout(() => flower.remove(), 8000);
+    }
+    setInterval(createFlower, 1000);
   </script>
 </body>
 </html>
